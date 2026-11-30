@@ -217,7 +217,7 @@ gradient_color_1 = '#59C2FF'
 gradient_color_2 = '#95E6CB'
 gradient_color_3 = '#AAD94C'
 gradient_color_4 = '#E6B450'
-theme = "ayu"
+theme = "noctalia"
 background = '#0B0E14'
 
 

@@ -5,7 +5,6 @@
       "package": "@opencode/ai/providers/openai-compatible",
       "name": "DataHub Maastricht",
       "settings": {
-        "apiKey": "sk-4def9db32c1d478eb439a2beafe0defb",
         "baseURL": "https://chat.datahubmaastricht.nl/api/v1"
       },
       "models": {
@@ -14,44 +13,38 @@
           "name": "Qwen 3.8 27B",
           "limit": {
             "context": 262144,
-            "output": 131072
+            "output": 13072
           }
-        }
-      }
-    },
-    "Willma": {
-      "package": "@opencode/ai/providers/openai-compatible",
-      "name": "SURF Willma",
-      "settings": {
-        "baseURL": "https://api.willma.surf.nl/v0"
-      },
-      "models": {
-        "Sehyo/Qwen3.5-122B-A10B-NVFP4": {
+        },
+        "inkling-2-mini": {
+          "modelID": "datahub/Inkling-2-Mini",
+          "name": "Inkling 2 Mini",
+          "limit": {
+            "context": 128000,
+            "output": 65536
+          }
+        },
+        "Qwen3.8-27B-NVFP4": {
+          "modelID": "unsloth/Qwen3.8-27B-NVFP4",
+          "name": "Qwen3.8-27B-NVFP4",
+          "limit": {
+            "context": 262144,
+            "output": 13072
+          }
+        },
+        "Qwen3.5-122B-A10B-NVFP4": {
+          "modelID": "Sehyo/Qwen3.5-122B-A10B-NVFP4",
           "name": "Qwen 3.5 122B",
           "limit": {
             "context": 262144,
-            "output": 8192
+            "output": 18192
           }
         },
         "openai/gpt-oss-120b": {
           "name": "GPT-OSS 120B",
           "limit": {
             "context": 131072,
-            "output": 8192
-          }
-        },
-        "Qwen/Qwen3.8-27B-FP8": {
-          "name": "Qwen 3.8 27B",
-          "limit": {
-            "context": 262144,
-            "output": 12144
-          }
-        },
-        "Qwen/Qwen3.6-35B-A3B-FP8": {
-          "name": "Qwen 3.6 35B",
-          "limit": {
-            "context": 262144,
-            "output": 8192
+            "output": 18192
           }
         }
       }
@@ -65,8 +58,18 @@
       },
       "atlassian": {
         "type": "local",
-        "command": ["npx", "-y", "mcp-remote", "https://mcp.atlassian.com/v2/mcp"]
+        "command": [
+          "npx",
+          "-y",
+          "mcp-remote",
+          "https://mcp.atlassian.com/v2/mcp"
+        ]
       }
+    },
+    "atuin": {
+      "type": "local",
+      "command": ["/usr/bin/atuin", "mcp"],
+      "enabled": true
     }
   }
 }

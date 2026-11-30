@@ -1,22 +1,12 @@
 # Umbriel user config (hand-written).
 #
-# Ported from ~/.config/niri: binds.kdl, yami/binds.kdl, config.kdl, rules.kdl.
-# Scrolling layout, morgan as the shell (replaces yami).
+# Ported from ~/.config/niri (binds.kdl, noctalia/binds.kdl, config.kdl, rules.kdl)
+# and configured for Noctalia v5.6.0:
+#   https://docs.noctalia.dev/noctalia/v5.6.0/compositor-settings/umbriel/
 #
-# Load order (config.toml): morgan-atajos.toml → user.toml (this file) →
-# morgan.toml. The last file to set a key wins, so:
-#   - this file overrides morgan's window shortcuts (morgan-atajos.toml),
-#   - morgan's own shortcuts (morgan.toml) override this file.
-#
-# Keys morgan owns once it is running (don't remap here; they would be
-# overridden anyway):
-#   Super+Space launcher            Super+Tab overview
-#   Super+N control center          Super+Comma system menu
-#   Super+V clipboard               Super+Y wallpapers
-#   Super+Shift+N do-not-disturb    Super+X power
-#   Super+Alt+L lock
-#   XF86 volume/brightness keys (morganctl, with morgan's OSDs)
-#   Print / Ctrl+Print / Alt+Print screenshots (grim + slurp)
+# Load order (config.toml): user.toml (this file) -> noctalia.toml.
+# Enable the Umbriel template in Noctalia (Settings -> Templates -> Compositors)
+# to let noctalia.toml supply the active color palette automatically.
 #
 # Check without a running session:  umbriel config validate
 
@@ -27,9 +17,8 @@
 mod_key = "Super"
 # niri: hotkey-overlay { skip-at-startup }
 show_cheatsheet = false
-# morgan runs as a systemd user service, enabled by `morgan setup` —
-# it is not started here.
 autostart = [
+  "noctalia",
   "wl-paste --type text --watch cliphist store",
   "wl-paste --type image --watch cliphist store",
   "/usr/lib/xdg-desktop-portal-gtk",
@@ -95,10 +84,21 @@ default_display = "tabbed"
 empty_above = false
 
 # ==============================================================================
+# Animation
+
+[animation]
+enabled = true
+
+[animation.layers]
+# Keep disabled per Noctalia docs: Noctalia animates its own layer surfaces and
+# compositor layer animations on top of them can cause visual glitches.
+enabled = false
+
+# ==============================================================================
 # Appearance
-# niri rules.kdl: 3px corners, 2px focus ring, no shadows, translucent
-# windows over a blurred backdrop. Once morgan is running, its theme
-# (morgan.toml) sets the palette instead.
+# niri rules.kdl: 3px corners (Noctalia docs suggest 10 if you prefer rounder),
+# 2px borders, no shadows, translucent windows over a blurred backdrop.
+# Once Noctalia's Umbriel template is enabled, noctalia.toml overrides [colors].
 
 [appearance]
 # niri: prefer-no-csd
@@ -113,6 +113,13 @@ enabled = false
 
 [appearance.blur]
 enabled = true
+optimized = true
+passes = 2
+radius = 3
+noise = 0.02
+brightness = 0.9
+contrast = 0.9
+saturation = 1.1
 
 [appearance.tab_bar]
 # Hide the tab bar on single-window columns (default_display = "tabbed"
@@ -120,8 +127,7 @@ enabled = true
 hide_when_single = true
 
 [colors]
-# niri's transparent background over the yami wallpaper layer; morgan's
-# wallpaper layer replaces it once the shell is up.
+# Fallback palette before noctalia.toml is generated/applied.
 background = "#0b0e14FF"
 
 [colors.border]
@@ -129,6 +135,13 @@ background = "#0b0e14FF"
 # Umbriel has no urgent border color (niri's #d95757 has no equivalent).
 focused = "#e6b450FF"
 unfocused = "#0b0e14FF"
+
+# ==============================================================================
+# Hot corners
+
+[hot_corners.top_left]
+action = "overview-toggle"
+enabled = true
 
 # ==============================================================================
 # Events
@@ -141,35 +154,56 @@ lid_open = "umbriel msg output-enable eDP-1"
 
 # ==============================================================================
 # Outputs
-# Machine-specific: run `umbriel outputs` to find connector names and modes.
-# The niri monitors.kdl entries (eDP-1, AOC, LG, Philips 49", DP-3 with VRR)
-# map one-to-one, but re-check the names.
-#
-# [output.eDP-1]
-# mode = "1920x1200@60"
-# position = [0, 0]
-#
-# [output.DP-3]
-# mode = "5120x1440@75"
-# vrr = "always"
-# position = [0, 0]
+# Run `umbriel outputs` to inspect connector names and modes.
+
+[output."Philips Consumer Electronics Company PHL 49B2U6900 AU02427001147"]
+mode = "5120x1440@75.00"
+position = [0, 0]
+
+# AOC U27B3M (left)
+[output."AOC U27B3M 17ZQ9HA009404"]
+mode = "2560x1440@60.00"
+position = [0, 0]
+
+# LG ULTRAGEAR (right)
+[output."LG Electronics LG ULTRAGEAR 109MADH1S922"]
+mode = "2560x1440@59.95"
+position = [2560, 0]
+
+[output.eDP-1]
+enabled = false
 
 # ==============================================================================
 # Keybinds
-# Ported from niri binds.kdl and yami/binds.kdl. `Mod` = Super.
+# Ported from niri binds.kdl and noctalia/binds.kdl. `Mod` = Super.
 #
 # Deliberate differences from Umbriel's defaults:
 #   Mod+Ctrl+arrows   moves columns/windows   (defaults use it for resizing)
 #   Mod+Shift+arrows  focuses the monitor     (default: move the column)
-#   Mod+Space         is morgan's launcher, so the scratchpad moved to BackSpace
+#   Mod+Space         is Noctalia's launcher, so the scratchpad moved to BackSpace
 
 [keybinds]
+
+# ── Noctalia shell ──────────────────────────────────────────────────────────
+
+"Mod+Space" = { action = "spawn noctalia msg panel-toggle launcher", repeat = false }
+"Mod+S" = { action = "spawn noctalia msg panel-toggle control-center", repeat = false }
+"Mod+Comma" = { action = "spawn noctalia msg settings-toggle", repeat = false }
+"Mod+Escape" = { action = "spawn noctalia msg panel-toggle session", repeat = false }
+"Mod+L" = { action = "spawn noctalia msg session lock", repeat = false }
+"Mod+V" = { action = "spawn noctalia msg panel-toggle clipboard", repeat = false }
+"Mod+Y" = { action = "spawn noctalia msg panel-toggle wallpaper", repeat = false }
+"Mod+N" = { action = "spawn noctalia msg panel-toggle notifications", repeat = false }
+"Mod+Shift+N" = { action = "spawn noctalia msg notification-dnd-toggle", repeat = false }
 
 # ── Applications and session ────────────────────────────────────────────────
 
 "Mod+Return" = { action = "spawn kitty", repeat = false }
 "Mod+B" = "spawn zen-browser"
 "Mod+E" = { action = "spawn kitty -e yazi", repeat = false }
+"Mod+Shift+E" = { action = "spawn umbriel-ciclar org.gnome.Nautilus nautilus", repeat = false }
+"Mod+O" = { action = "spawn umbriel-ciclar md.obsidian.Obsidian obsidian", repeat = false }
+"Mod+M" = { action = "spawn kitty --class btop btop", repeat = false }
 "Mod+Shift+Y" = "spawn gtk-launch youtube"
 "Mod+Shift+G" = "spawn gtk-launch gmail"
 "Mod+Shift+T" = "spawn gtk-launch teams"
@@ -179,12 +213,11 @@ lid_open = "umbriel msg output-enable eDP-1"
 # niri: show-hotkey-overlay
 "Mod+Shift+Slash" = "cheatsheet-toggle"
 
-# Close window (overview is on Super+Tab via morgan.toml and the top-left hot
-# corner; Mod+O is Obsidian in morgan-atajos.toml)
+# Overview & close window
+"Mod+Tab" = { action = "overview-toggle", repeat = false }
 "Mod+Q" = { action = "window-close", repeat = false }
 
-# niri: quit (with confirmation; Mod+Shift+E is Nautilus in morgan-atajos.toml,
-# and Super+X opens morgan's session menu)
+# niri: quit (with confirmation; Mod+Escape opens Noctalia's session menu)
 "Ctrl+Alt+Delete" = "session-quit"
 
 # niri: power-off-monitors
@@ -193,20 +226,20 @@ lid_open = "umbriel msg output-enable eDP-1"
 # Escape hatch for keyboard shortcut inhibitors (remote desktop, KVM, games)
 "Mod+Shift+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
 
-# ── Media, volume and brightness ───────────────────────────────────────────
-# Fallbacks for when morgan is not running. While it is, morgan's own
-# bindings (morgan.toml) win and route through morganctl with its OSDs.
+# ── Media, volume and brightness (Noctalia IPC + OSD) ──────────────────────
 
-"XF86AudioRaiseVolume" = { action = "spawn wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.02+", allow_when_locked = true }
-"XF86AudioLowerVolume" = { action = "spawn wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.02-", allow_when_locked = true }
-"XF86AudioMute" = { action = "spawn wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", allow_when_locked = true, repeat = false }
-"XF86AudioMicMute" = { action = "spawn wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle", allow_when_locked = true, repeat = false }
-"XF86AudioPlay" = { action = "spawn playerctl play-pause", allow_when_locked = true, repeat = false }
-"XF86AudioStop" = { action = "spawn playerctl stop", allow_when_locked = true, repeat = false }
-"XF86AudioPrev" = { action = "spawn playerctl previous", allow_when_locked = true }
-"XF86AudioNext" = { action = "spawn playerctl next", allow_when_locked = true }
-"XF86MonBrightnessUp" = { action = "spawn brightnessctl set 5%+", allow_when_locked = true }
-"XF86MonBrightnessDown" = { action = "spawn brightnessctl set 5%-", allow_when_locked = true }
+"XF86AudioRaiseVolume" = { action = "spawn noctalia msg volume-up", allow_when_locked = true }
+"XF86AudioLowerVolume" = { action = "spawn noctalia msg volume-down", allow_when_locked = true }
+"XF86AudioMute" = { action = "spawn noctalia msg volume-mute", allow_when_locked = true, repeat = false }
+"XF86AudioMicMute" = { action = "spawn noctalia msg mic-mute", allow_when_locked = true, repeat = false }
+"Mod+Shift+M" = { action = "spawn noctalia msg mic-mute", repeat = false }
+"XF86AudioPlay" = { action = "spawn noctalia msg media toggle", allow_when_locked = true, repeat = false }
+"XF86AudioPause" = { action = "spawn noctalia msg media toggle", allow_when_locked = true, repeat = false }
+"XF86AudioStop" = { action = "spawn noctalia msg media stop", allow_when_locked = true, repeat = false }
+"XF86AudioPrev" = { action = "spawn noctalia msg media previous", allow_when_locked = true }
+"XF86AudioNext" = { action = "spawn noctalia msg media next", allow_when_locked = true }
+"XF86MonBrightnessUp" = { action = "spawn noctalia msg brightness-up", allow_when_locked = true }
+"XF86MonBrightnessDown" = { action = "spawn noctalia msg brightness-down", allow_when_locked = true }
 
 # ── Focus ───────────────────────────────────────────────────────────────────
 
@@ -214,11 +247,10 @@ lid_open = "umbriel msg output-enable eDP-1"
 "Mod+Down" = "window-focus-or-workspace-down"
 "Mod+Up" = "window-focus-or-workspace-up"
 "Mod+Right" = "window-focus-right"
-# vim aliases (also in morgan-atajos.toml)
+# vim aliases (Mod+L is bound to Noctalia's lockscreen above)
 "Mod+H" = "window-focus-left"
 "Mod+J" = "window-focus-down"
 "Mod+K" = "window-focus-up"
-"Mod+L" = "window-focus-right"
 
 # ── Move columns and windows ────────────────────────────────────────────────
 
@@ -243,9 +275,14 @@ lid_open = "umbriel msg output-enable eDP-1"
 "Mod+Shift+K" = "output-focus-up"
 "Mod+Shift+L" = "output-focus-right"
 
-# Move to monitor: covered by morgan-atajos.toml (Mod+Ctrl+Shift+arrows and
-# HJKL, same actions). Do not bind them here with a different modifier order:
-# Umbriel then sees two keys for one chord and warns "duplicate keybind".
+"Mod+Ctrl+Shift+Left" = "window-move-to-output-left"
+"Mod+Ctrl+Shift+H" = "window-move-to-output-left"
+"Mod+Ctrl+Shift+Right" = "window-move-to-output-right"
+"Mod+Ctrl+Shift+L" = "window-move-to-output-right"
+"Mod+Ctrl+Shift+Up" = "window-move-to-output-up"
+"Mod+Ctrl+Shift+K" = "window-move-to-output-up"
+"Mod+Ctrl+Shift+Down" = "window-move-to-output-down"
+"Mod+Ctrl+Shift+J" = "window-move-to-output-down"
 
 # ── Mousewheel ──────────────────────────────────────────────────────────────
 
@@ -265,6 +302,11 @@ lid_open = "umbriel msg output-enable eDP-1"
 
 # ── Workspaces ──────────────────────────────────────────────────────────────
 
+"Mod+Page_Up" = "workspace-previous"
+"Mod+Page_Down" = "workspace-next"
+"Mod+Shift+I" = "window-move-to-workspace-previous"
+"Mod+Shift+U" = "window-move-to-workspace-next"
+
 "Mod+1" = "workspace-switch 1"
 "Mod+2" = "workspace-switch 2"
 "Mod+3" = "workspace-switch 3"
@@ -274,9 +316,10 @@ lid_open = "umbriel msg output-enable eDP-1"
 "Mod+7" = "workspace-switch 7"
 "Mod+8" = "workspace-switch 8"
 "Mod+9" = "workspace-switch 9"
+"Mod+0" = "workspace-switch 10"
 
 # niri moves the whole column, so column-move-to-workspace: it keeps stacked
-# windows and tab groups, while window-move-to-workspace would move one row.
+# windows and tab groups, while window-move-to-workspace moves a single row.
 "Mod+Ctrl+1" = "column-move-to-workspace 1"
 "Mod+Ctrl+2" = "column-move-to-workspace 2"
 "Mod+Ctrl+3" = "column-move-to-workspace 3"
@@ -286,11 +329,24 @@ lid_open = "umbriel msg output-enable eDP-1"
 "Mod+Ctrl+7" = "column-move-to-workspace 7"
 "Mod+Ctrl+8" = "column-move-to-workspace 8"
 "Mod+Ctrl+9" = "column-move-to-workspace 9"
+"Mod+Ctrl+0" = "window-move-to-workspace 10"
 
-# ── Consume / expel ─────────────────────────────────────────────────────────
+"Mod+Shift+1" = "window-move-to-workspace 1"
+"Mod+Shift+2" = "window-move-to-workspace 2"
+"Mod+Shift+3" = "window-move-to-workspace 3"
+"Mod+Shift+4" = "window-move-to-workspace 4"
+"Mod+Shift+5" = "window-move-to-workspace 5"
+"Mod+Shift+6" = "window-move-to-workspace 6"
+"Mod+Shift+7" = "window-move-to-workspace 7"
+"Mod+Shift+8" = "window-move-to-workspace 8"
+"Mod+Shift+9" = "window-move-to-workspace 9"
+"Mod+Shift+0" = "window-move-to-workspace 10"
+
+# ── Consume / expel & layout toggle ─────────────────────────────────────────
 
 "Mod+BracketLeft" = "window-consume-or-expel-left"
 "Mod+BracketRight" = "window-consume-or-expel-right"
+"Mod+D" = { action = "workspace-set-layout toggle scrolling dwindle", repeat = false }
 
 # ── Window state and sizing ─────────────────────────────────────────────────
 
@@ -312,35 +368,27 @@ lid_open = "umbriel msg output-enable eDP-1"
 "Mod+Shift+Minus" = "window-modify-secondary-extent -0.1"
 "Mod+Shift+Equal" = "window-modify-secondary-extent 0.1"
 
-# niri toggled floating on Mod+V, but Super+V is morgan's clipboard history;
-# Mod+T carries it instead (also in morgan-atajos.toml).
+# Mod+V opens Noctalia's clipboard panel, so floating toggle lives on Mod+T.
 "Mod+T" = { action = "window-toggle-floating", repeat = false }
 # niri: switch-focus-between-floating-and-tiling
 "Mod+Shift+V" = { action = "window-focus-switch-floating", repeat = false }
 "Mod+W" = { action = "column-toggle-tabbed", repeat = false }
 
-# ── Screenshots ─────────────────────────────────────────────────────────────
-# Fallbacks for when morgan is not running; morgan binds the same keys
-# through grim + slurp once morgan.toml exists, and wins.
-# niri semantics: Print = focused output, Ctrl+Print = all outputs,
-# Alt+Print = focused window.
+# ── Screenshots (Noctalia) ──────────────────────────────────────────────────
 
-"Print" = { action = "spawn grim -o \"$(umbriel outputs --json | jq -r '.[] | select(.focused) | .name')\" \"~/Pictures/Screenshots/Screenshot from $(date +%Y-%m-%d_%H-%M-%S).png\"", repeat = false }
-"Ctrl+Print" = { action = "spawn grim \"~/Pictures/Screenshots/Screenshot from $(date +%Y-%m-%d_%H-%M-%S).png\"", repeat = false }
-"Alt+Print" = { action = "spawn grim -g \"$(umbriel focused-window --json | jq -r '\"\\(.x),\\(.y) \\(.w)x\\(.h)\"')\" \"~/Pictures/Screenshots/Screenshot from $(date +%Y-%m-%d_%H-%M-%S).png\"", repeat = false }
+"Mod+Shift+S" = { action = "spawn noctalia msg screenshot-region --annotate", repeat = false }
+"Print" = { action = "spawn noctalia msg screenshot-region", repeat = false }
+"Ctrl+Print" = { action = "spawn noctalia msg screenshot-fullscreen", repeat = false }
+"Alt+Print" = { action = "spawn noctalia msg screenshot-window", repeat = false }
+"Shift+Print" = { action = "spawn noctalia msg screenshot-annotate", repeat = false }
 
 # ── Scratchpad ──────────────────────────────────────────────────────────────
-# The built-in default scratchpad binds Mod+Space, which morgan uses for the
+# The built-in default scratchpad binds Mod+Space, which Noctalia uses for the
 # launcher, so it gets a name (defined below) and its own keys.
 
 "Mod+BackSpace" = "scratchpad-toggle scratch"
 "Mod+Shift+BackSpace" = { action = "window-move-to-scratchpad scratch", repeat = false }
 "Mod+Ctrl+BackSpace" = { action = "window-restore-from-scratchpad scratch", repeat = false }
-
-# ── Shell ───────────────────────────────────────────────────────────────────
-# All yami keys are covered by morgan's own binds (see the top of this file):
-# Super+Space launcher, Super+Comma menu, Super+N control center,
-# Super+Alt+L lock, Super+X power.
 
 # ==============================================================================
 # Scratchpad
@@ -350,13 +398,20 @@ name = "scratch"
 
 # ==============================================================================
 # Window rules
-# Ported from niri rules.kdl. Every matching rule contributes; later rules
-# win per field.
+# Ported from niri rules.kdl + Noctalia docs. Every matching rule contributes;
+# later rules win per field.
 
 # Global window-rule: subtle translucency over a blurred backdrop.
 [[window_rule]]
 opacity = 0.9
 blur = true
+blur_optimized = true
+
+# Noctalia settings window: float with a predictable size.
+[[window_rule]]
+match.app_id = "^dev.noctalia.Noctalia$"
+default_floating = true
+default_floating_size_px = { width = 1020, height = 900 }
 
 # niri: zen — float every window (extension popups get dynamic titles), opaque.
 [[window_rule]]
@@ -386,3 +441,13 @@ default_floating_size_px = { width = 384, height = 500 }
 
 # kitty: niri gave it a 0.25 default column width — that is already the
 # global default above (layout.scrolling.default_extent_fraction), so no rule.
+
+# ==============================================================================
+# Layer rules
+# Noctalia shell surfaces: blur bars, notifications, dock, panels, and OSD.
+
+[[layer_rule]]
+match.namespace = "^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|osd)$"
+blur = true
+blur_ignore_alpha = 0.6
+blur_optimized = false

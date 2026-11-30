@@ -20,3 +20,4 @@
 .config/cava/shaders/
 .config/micro/buffers/
 .config/micro/backups/
+.config/opencode/service.json
