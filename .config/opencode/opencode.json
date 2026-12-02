@@ -54,7 +54,10 @@
     "servers": {
       "atuin": {
         "type": "local",
-        "command": ["/usr/bin/atuin", "mcp"]
+        "command": [
+          "/usr/bin/atuin",
+          "mcp"
+        ]
       },
       "atlassian": {
         "type": "local",
@@ -68,7 +71,10 @@
     },
     "atuin": {
       "type": "local",
-      "command": ["/usr/bin/atuin", "mcp"],
+      "command": [
+        "/usr/bin/atuin",
+        "mcp"
+      ],
       "enabled": true
     }
   }
